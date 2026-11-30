@@ -1,0 +1,33 @@
+server {
+    listen 80;
+
+    # DNS interno de Docker: resuelve los nombres en cada petición,
+    # así el gateway sigue funcionando si un servicio se recrea con otra IP.
+    resolver 127.0.0.11 valid=10s;
+
+    # Página de la calculadora
+    location / {
+        root  /usr/share/nginx/html;
+        index index.html;
+    }
+
+    # Lista de operaciones disponibles
+    location = /api {
+        default_type application/json;
+        return 200 '${jsonencode(keys(servicios))}';
+    }
+%{ for op, nombre in servicios ~}
+
+    # Servicio: ${op}
+    location = /api/${op} {
+        set $destino ${nombre};
+        proxy_pass http://$destino:8000/calcular$is_args$args;
+    }
+%{ endfor ~}
+
+    # Cualquier otra operación no existe
+    location /api/ {
+        default_type application/json;
+        return 404 '{"error": "Operación no disponible en este gateway"}';
+    }
+}

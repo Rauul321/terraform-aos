@@ -1,0 +1,24 @@
+server {
+    listen 80;
+
+    # DNS interno de Docker: resuelve los nombres en cada petición,
+    # así el gateway sigue funcionando si un servicio se recrea con otra IP.
+    resolver 127.0.0.11 valid=10s;
+
+    location = / {
+        default_type text/plain;
+        return 200 "Gateway AOS. Rutas:%{ for clave, nombre in servicios } /${clave}/%{ endfor }\n";
+    }
+%{ for clave, nombre in servicios ~}
+
+    location = /${clave} {
+        return 301 /${clave}/;
+    }
+
+    location /${clave}/ {
+        set $destino ${nombre};
+        rewrite ^/${clave}/(.*)$ /$1 break;
+        proxy_pass http://$destino:80;
+    }
+%{ endfor ~}
+}
