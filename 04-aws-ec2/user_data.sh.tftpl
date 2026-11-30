@@ -1,0 +1,22 @@
+#!/bin/bash
+set -e
+
+dnf install -y docker
+systemctl enable --now docker
+
+mkdir -p /srv/web
+cat > /srv/web/index.html <<'HTML'
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Hola Terraform</title></head>
+<body style="font-family:system-ui,sans-serif;background:#17122B;color:#F7F5FB;display:grid;place-items:center;height:100vh;margin:0">
+  <main>
+    <h1>${mensaje}</h1>
+    <p style="color:#B7A8FF">Instancia EC2 creada con Terraform · Arquitecturas Orientadas a Servicios</p>
+  </main>
+</body>
+</html>
+HTML
+
+docker run -d --name hola-terraform --restart unless-stopped \
+  -p 80:80 -v /srv/web:/usr/share/nginx/html:ro nginx:1.27-alpine

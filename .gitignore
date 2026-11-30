@@ -1,0 +1,17 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+
+# Ficheros de variables con secretos
+secretos.tfvars
+*.secret.tfvars
+
+# Backend real (el .example sí se sube)
+backend.tf
+
+# AWS
+.aws/

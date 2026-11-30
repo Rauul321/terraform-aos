@@ -1,0 +1,5 @@
+# El script de arranque de la EC2 se ejecuta en Linux: forzar saltos de línea LF
+# aunque se clone en Windows.
+*.sh       text eol=lf
+*.tftpl    text eol=lf
+*.tf       text eol=lf

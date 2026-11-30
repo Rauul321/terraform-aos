@@ -1,0 +1,13 @@
+# OPCIONAL: estado remoto en S3 con bloqueo (Terraform >= 1.10).
+# 1. Crea el bucket a mano en la consola (us-east-1) con un nombre único.
+# 2. Renombra este fichero a backend.tf y cambia el nombre del bucket.
+# 3. terraform init -migrate-state
+
+terraform {
+  backend "s3" {
+    bucket       = "CAMBIA-ESTO-aos-tfstate"
+    key          = "04-aws-ec2/terraform.tfstate"
+    region       = "us-east-1"
+    use_lockfile = true
+  }
+}
