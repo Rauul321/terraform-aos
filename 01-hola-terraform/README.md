@@ -1,28 +1,28 @@
-# 01 · Hola Terraform
+# 01. Hola Terraform
 
-Un contenedor nginx que sirve una página con un mensaje configurable.
+Este primer ejemplo despliega un contenedor de nginx que sirve una página con un mensaje configurable.
 
-**Qué enseña:** el flujo `init → plan → apply → destroy`, los bloques `provider`, `resource`, `variable` y `output`, y las referencias entre recursos (`docker_image.nginx.image_id`).
+Sirve para presentar el flujo básico de trabajo con Terraform (`init`, `plan`, `apply` y `destroy`), los bloques `provider`, `resource`, `variable` y `output`, y la forma en que unos recursos hacen referencia a otros, como en `docker_image.nginx.image_id`.
 
 ## Pasos
 
 ```powershell
 terraform init
 terraform plan
-terraform apply          # escribe "yes"
+terraform apply          # escribe "yes" para confirmar
 ```
 
-Abre http://localhost:8080.
+Una vez terminado, abre http://localhost:8080.
 
-## Momento clave: recrear frente a modificar
+## Recrear frente a modificar
 
-Cambia el mensaje sin tocar el código:
+Prueba a cambiar el mensaje sin modificar el código:
 
 ```powershell
 terraform plan -var="mensaje=Hola, AOS"
 ```
 
-El plan marca el contenedor con `-/+` (*must be replaced*): un contenedor no se puede modificar en caliente, así que Terraform lo destruye y lo vuelve a crear. Pasa lo mismo si cambias `puerto`.
+El plan marca el contenedor con `-/+` (*must be replaced*). Un contenedor no admite cambios en caliente, de modo que Terraform lo destruye y lo vuelve a crear. Lo mismo ocurre si cambias el `puerto`.
 
 ## Limpiar
 
@@ -30,4 +30,4 @@ El plan marca el contenedor con `-/+` (*must be replaced*): un contenedor no se 
 terraform destroy
 ```
 
-> Linux/macOS: añade `-var="docker_host=unix:///var/run/docker.sock"` a cada comando.
+En Linux o macOS, añade `-var="docker_host=unix:///var/run/docker.sock"` a cada comando.

@@ -1,12 +1,8 @@
-# 02 · WordPress + MySQL
+# 02. WordPress y MySQL
 
-Una aplicación con estado: WordPress, una base de datos MySQL, una red privada y un volumen para los datos.
+Este ejemplo despliega una aplicación con estado: WordPress, una base de datos MySQL, una red privada que los conecta y un volumen donde se guardan los datos.
 
-**Qué enseña:**
-- Dependencias: el orden de creación sale del grafo (red y volumen → base de datos → WordPress).
-- Dos proveedores en el mismo proyecto (`docker` y `random`).
-- Secretos: la contraseña se genera sola y se marca como `sensitive`.
-- Entornos con *workspaces*: el mismo código con un estado separado para dev y prod.
+Con él se trabajan cuatro ideas. La primera es la gestión de dependencias: Terraform deduce el orden de creación a partir del grafo, de modo que crea primero la red y el volumen, después la base de datos y por último WordPress. La segunda es el uso de dos proveedores en un mismo proyecto, `docker` y `random`. La tercera es el tratamiento de secretos, ya que la contraseña se genera automáticamente y se marca como `sensitive`. La última son los *workspaces*, que permiten mantener entornos separados, como dev y prod, con el mismo código y un estado distinto para cada uno.
 
 ## Pasos
 
@@ -16,29 +12,31 @@ terraform workspace new dev
 terraform apply
 ```
 
-Abre http://localhost:8081. Si sale *Error establishing a database connection*, espera unos segundos: MySQL tarda en arrancar la primera vez.
+Abre http://localhost:8081. Si aparece *Error establishing a database connection*, espera unos segundos: la primera vez, MySQL necesita algo de tiempo para arrancar.
 
 ## Segundo entorno
 
 ```powershell
 terraform workspace new prod
-terraform apply              # mismo código, otro estado → http://localhost:8082
+terraform apply              # mismo código, otro estado: http://localhost:8082
 terraform workspace list
 ```
 
-En Docker Desktop verás `wp-web-dev` y `wp-web-prod` funcionando a la vez.
+En Docker Desktop podrás ver `wp-web-dev` y `wp-web-prod` funcionando a la vez.
 
-## Momento clave: los datos sobreviven
+## Los datos se conservan
 
 1. Instala WordPress en dev y crea una entrada.
-2. Borra solo los contenedores:
+2. Elimina únicamente los contenedores:
    ```powershell
    terraform workspace select dev
    terraform destroy -target="docker_container.wordpress" -target="docker_container.db"
    ```
-3. `terraform apply` → la entrada sigue ahí, porque el volumen no se ha tocado.
+3. Ejecuta `terraform apply`. La entrada sigue existiendo, porque el volumen no se ha modificado.
 
 ## Limpiar
+
+Es necesario destruir los dos entornos:
 
 ```powershell
 terraform workspace select prod; terraform destroy

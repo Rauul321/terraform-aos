@@ -15,3 +15,6 @@ backend.tf
 
 # AWS
 .aws/
+
+# Paquetes .zip que genera Terraform para Lambda
+.build/

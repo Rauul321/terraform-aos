@@ -1,17 +1,13 @@
-# 03 · Arquitectura de servicios con módulos
+# 03. Arquitectura de servicios con módulos
 
-Un gateway nginx que enruta a N servicios dentro de una red privada. Todos los servicios salen de un único módulo (`modules/servicio`), instanciado con `for_each`.
+Un gateway de nginx reparte las peticiones entre varios servicios dentro de una red privada. Todos los servicios se crean a partir de un único módulo (`modules/servicio`), instanciado con `for_each`.
 
 ```
 navegador ──► localhost:8090 ──► gateway ──┬──► servicio-a   (/a/)
                                  aos-net   └──► servicio-b   (/b/)
 ```
 
-**Qué enseña:**
-- Módulos como contrato: entradas (`variables.tf`), salidas (`outputs.tf`) y la implementación oculta.
-- `for_each`: una instancia del módulo por cada entrada del mapa `servicios`.
-- Configuración generada: el `default.conf` de nginx se construye con las salidas del módulo.
-- Deriva: Terraform detecta los cambios hechos a mano.
+Este ejemplo presenta los módulos como un contrato: unas entradas (`variables.tf`), unas salidas (`outputs.tf`) y una implementación que queda oculta para quien los utiliza. Con `for_each` se crea una instancia del módulo por cada entrada del mapa `servicios`, y la configuración de nginx (`default.conf`) se genera a partir de las salidas de esas instancias. Por último, permite observar cómo Terraform detecta la deriva, es decir, los cambios realizados a mano fuera del código.
 
 ## Pasos
 
@@ -20,23 +16,23 @@ terraform init
 terraform apply
 ```
 
-Prueba http://localhost:8090/a/ y http://localhost:8090/b/.
+Comprueba que responden http://localhost:8090/a/ y http://localhost:8090/b/.
 
 ## Añadir un servicio
 
-En `variables.tf`, añade al mapa:
+Añade esta entrada al mapa de `variables.tf`:
 
 ```hcl
 c = "Hola desde el servicio C"
 ```
 
-`terraform plan` muestra `+ module.servicio["c"]` (nuevo) y el gateway con `-/+` (se regenera su configuración). A y B no se tocan.
+Al ejecutar `terraform plan` verás que se crea `module.servicio["c"]` y que el gateway aparece marcado con `-/+`, porque su configuración se regenera. Los servicios A y B no se modifican.
 
 ## Deriva
 
-1. Borra el contenedor `servicio-b` desde Docker Desktop.
-2. `terraform plan` → detecta que falta y propone crearlo.
-3. `terraform apply` → vuelve a estar como dice el código.
+1. Elimina el contenedor `servicio-b` desde Docker Desktop.
+2. Ejecuta `terraform plan`. Terraform detecta que falta y propone volver a crearlo.
+3. Ejecuta `terraform apply` para que el sistema vuelva al estado que describe el código.
 
 ## Limpiar
 
