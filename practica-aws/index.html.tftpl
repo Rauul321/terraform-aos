@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora AOS</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #17122B; color: #F7F5FB;
+           display: grid; place-items: center; min-height: 100vh; margin: 0; }
+    main { width: min(440px, 92vw); }
+    h1 { margin: 0 0 8px; }
+    .sub { color: #B7A8FF; margin: 0 0 24px; }
+    .nums { display: flex; gap: 12px; margin-bottom: 16px; }
+    input { flex: 1; min-width: 0; font-size: 24px; padding: 12px; border-radius: 10px;
+            border: 2px solid #6A4CE0; background: #261E46; color: #F7F5FB; }
+    .ops { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    button { font-size: 28px; width: 64px; height: 64px; border-radius: 12px; border: none;
+             background: #6A4CE0; color: #F7F5FB; cursor: pointer; }
+    button:hover { background: #7E63EA; }
+    pre { background: #261E46; padding: 16px; border-radius: 10px; min-height: 120px;
+          white-space: pre-wrap; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Calculadora de servicios</h1>
+    <p class="sub">Cada botón llama a un microservicio distinto a través del gateway.</p>
+
+    <div class="nums">
+      <input id="a" type="number" value="6" aria-label="Primer número">
+      <input id="b" type="number" value="3" aria-label="Segundo número">
+    </div>
+
+    <div class="ops">
+%{ for op, simbolo in operaciones ~}
+      <button data-op="${op}" title="${op}">${simbolo}</button>
+%{ endfor ~}
+    </div>
+
+    <pre id="res">Elige una operación</pre>
+  </main>
+
+  <script>
+    document.querySelectorAll("button").forEach(function (boton) {
+      boton.addEventListener("click", async function () {
+        var a = document.getElementById("a").value;
+        var b = document.getElementById("b").value;
+        var salida = document.getElementById("res");
+        var url = "/api/" + boton.dataset.op + "?a=" + encodeURIComponent(a) + "&b=" + encodeURIComponent(b);
+        salida.textContent = "GET " + url + " ...";
+        try {
+          var respuesta = await fetch(url);
+          var texto = await respuesta.text();
+          var cuerpo;
+          try { cuerpo = JSON.stringify(JSON.parse(texto), null, 2); } catch (e) { cuerpo = texto; }
+          salida.textContent = "GET " + url + "\nHTTP " + respuesta.status + "\n\n" + cuerpo;
+        } catch (e) {
+          salida.textContent = "Error de red: " + e;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

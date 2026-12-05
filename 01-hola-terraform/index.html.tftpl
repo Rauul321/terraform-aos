@@ -1,4 +1,12 @@
 <!doctype html>
+<!--
+  Plantilla de la página. La procesa la función templatefile() de main.tf:
+  cada expresión $${...} se sustituye por el valor que se le pasa, de modo que
+  $${mensaje} se convierte en el contenido de var.mensaje.
+  En una plantilla, $${ se escribe con dos símbolos de dólar cuando se quiere
+  que aparezca tal cual en el resultado, como en este comentario.
+  La extensión .tftpl es solo una convención para identificar las plantillas de Terraform.
+-->
 <html lang="es">
 <head>
   <meta charset="utf-8">
